@@ -24,3 +24,16 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 });
+const aramaKutusu = document.getElementById("aramaKutusu");
+const kitapKartlari = Array.from(document.querySelectorAll(".book-card"));
+
+if (aramaKutusu) {
+  aramaKutusu.addEventListener("input", () => {
+    const aranan = aramaKutusu.value.trim().toLowerCase();
+
+    kitapKartlari.forEach((kart) => {
+      const kartMetni = kart.textContent.toLowerCase();
+      kart.style.display = kartMetni.includes(aranan) ? "" : "none";
+    });
+  });
+}

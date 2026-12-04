@@ -18,6 +18,20 @@
         <div class="toolbar">
   <input type="search" id="aramaKutusu" placeholder="Kitap, yazar/yayınevi veya tür ara...">
 </div>
+<div class="filtre-alani">
+        <select id="kategoriFiltre">
+          <option value="all">Tüm Kitaplar</option>
+          <option value="okundu">Okundu</option>
+          <option value="okunuyor">Okunuyor</option>
+        </select>
+
+        <select id="siralamaSecimi">
+          <option value="varsayilan">Sıralama: Varsayılan</option>
+          <option value="az">İsme Göre (A-Z)</option>
+          <option value="za">İsme Göre (Z-A)</option>
+          <option value="puan-yuksek">Puana Göre (Yüksekten Düşüğe)</option>
+        </select>
+      </div>
         <section class="book-grid">
             
             <!-- Kitap Kartı 1 (En Son Okunan) -->

@@ -4,8 +4,78 @@ document.addEventListener("DOMContentLoaded", () => {
   const siralamaSecimi = document.getElementById("siralamaSecimi");
   const filtreSifirlaBtn = document.getElementById("filtreSifirlaBtn");
   const filtreDurumMesaji = document.getElementById("filtreDurumMesaji");
-  const listeKapsayici = document.querySelector(".book-grid") || document.body;
-  const orijinalKartlar = Array.from(document.querySelectorAll(".book-card, .kitap-karti, article"));
+  const bookGrid = document.getElementById("bookGrid");
+
+  const VARSAYILAN_KITAPLAR = [
+    {
+      id: 2,
+      title: "Simyacı",
+      author: "Paulo Coelho",
+      genre: "Klasik",
+      rating: 5,
+      image: "wh_e7965a60c.jpg",
+      summary: "İspanya'dan Mısır piramitlerine kendi kişisel menkıbesini aramaya giden Endülüslü çoban Santiago'nun masalsı yaşam yolu.",
+      note: "Kendi yolunu çizmek isteyen herkesin okuması gereken ilham verici bir klasik."
+    },
+    {
+      id: 1,
+      title: "Müthiş Psikoloji Hayır Diyebilme Sanatı",
+      author: "Destek Yayınları",
+      genre: "Psikoloji",
+      rating: 4.5,
+      image: "Ekran görüntüsü 2026-10-29 214955.png",
+      summary: "\"Başkalarının beklentilerini karşılamak için harcadığınız hayat, sizin kendi hayatınız olmaktan çıkar. Kendi sınırlarınızı çizmek sevgisizlik değil; hem kendinize hem de ilişkilerinize duyduğunuz dürüst ve derin saygının bir göstergesidir.\"",
+      note: "Farkındalık kazanmanız açısından ve karakterinizi şekillendirmenize yardımcı olacak bir kitap."
+    }
+  ];
+
+  function anaSayfaKitaplariniYukle() {
+    if (!bookGrid) return;
+
+    let kayitliVeri = localStorage.getItem("okudugum_kitaplar_db");
+    let kitaplar;
+
+    if (!kayitliVeri) {
+      kitaplar = VARSAYILAN_KITAPLAR;
+      localStorage.setItem("okudugum_kitaplar_db", JSON.stringify(kitaplar));
+    } else {
+      kitaplar = JSON.parse(kayitliVeri);
+    }
+
+    bookGrid.innerHTML = "";
+
+    [...kitaplar].reverse().forEach((kitap) => {
+      const article = document.createElement("article");
+      article.className = "book-card";
+      article.dataset.puan = kitap.rating;
+      article.dataset.kategori = kitap.genre;
+
+      article.innerHTML = `
+        <div class="card-image">
+          <img src="${kitap.image}" alt="${kitap.title}" onerror="this.src='https://via.placeholder.com/300x400?text=Kitap+Kapagi'">
+          <span class="badge">${kitap.genre}</span>
+        </div>
+        <div class="card-content">
+          <div class="card-header">
+            <h2>${kitap.title}</h2>
+            <span class="rating">⭐ ${kitap.rating}/5</span>
+          </div>
+          <h3 class="author">${kitap.author}</h3>
+          <p class="summary">
+            <strong>Özet:</strong> ${kitap.summary}
+          </p>
+          <p class="personal-note">
+            <strong>Kişisel Notum:</strong> ${kitap.note}
+          </p>
+        </div>
+      `;
+      bookGrid.appendChild(article);
+    });
+  }
+
+  anaSayfaKitaplariniYukle();
+
+  const orijinalKartlar = Array.from(document.querySelectorAll(".book-card"));
 
   function puanOku(kart) {
     if (kart.dataset.puan) {
@@ -21,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function durumOku(kart) {
-    return (kart.dataset.durum || kart.textContent || "").toLowerCase();
+    return (kart.dataset.durum || kart.dataset.kategori || kart.textContent || "").toLowerCase();
   }
 
   function kartlariFiltreleVeSirala() {
@@ -55,7 +125,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } else {
         kart.style.display = "none";
       }
-      listeKapsayici.appendChild(kart);
+      if (bookGrid) bookGrid.appendChild(kart);
     });
 
     if (filtreDurumMesaji) {
@@ -81,38 +151,3 @@ document.addEventListener("DOMContentLoaded", () => {
 
   kartlariFiltreleVeSirala();
 });
-// Yönetim Paneli (localStorage) ile Ana Sayfayı Senkronize Eden Fonksiyon
-function anaSayfaKitaplariniYukle() {
-    const bookGrid = document.getElementById('bookGrid');
-    if (!bookGrid) return;
-
-    const kayitliVeri = localStorage.getItem('okudugum_kitaplar_db');
-    if (!kayitliVeri) return;
-
-    const kitaplar = JSON.parse(kayitliVeri);
-    bookGrid.innerHTML = '';
-
-    [...kitaplar].reverse().forEach(kitap => {
-        const article = document.createElement('article');
-        article.className = 'book-card';
-        article.setAttribute('data-kategori', kitap.genre);
-        
-        article.innerHTML = `
-            <div class="card-image">
-                <img src="${kitap.image}" alt="${kitap.title}" onerror="this.src='https://via.placeholder.com/300x400?text=Kitap+Kapagi'">
-                <span class="badge">${kitap.genre}</span>
-            </div>
-            <div class="card-content">
-                <h2>${kitap.title}</h2>
-                <h3 class="author">${kitap.author}</h3>
-                <p class="rating">⭐ ${kitap.rating} / 5</p>
-                <p class="summary">${kitap.summary}</p>
-                <p class="personal-note"><strong>Notum:</strong> ${kitap.note}</p>
-            </div>
-        `;
-        bookGrid.appendChild(article);
-    });
-}
-
-// Sayfa açılır açılmaz kitapları yükle
-anaSayfaKitaplariniYukle();

@@ -81,3 +81,38 @@ document.addEventListener("DOMContentLoaded", () => {
 
   kartlariFiltreleVeSirala();
 });
+// Yönetim Paneli (localStorage) ile Ana Sayfayı Senkronize Eden Fonksiyon
+function anaSayfaKitaplariniYukle() {
+    const bookGrid = document.getElementById('bookGrid');
+    if (!bookGrid) return;
+
+    const kayitliVeri = localStorage.getItem('okudugum_kitaplar_db');
+    if (!kayitliVeri) return;
+
+    const kitaplar = JSON.parse(kayitliVeri);
+    bookGrid.innerHTML = '';
+
+    [...kitaplar].reverse().forEach(kitap => {
+        const article = document.createElement('article');
+        article.className = 'book-card';
+        article.setAttribute('data-kategori', kitap.genre);
+        
+        article.innerHTML = `
+            <div class="card-image">
+                <img src="${kitap.image}" alt="${kitap.title}" onerror="this.src='https://via.placeholder.com/300x400?text=Kitap+Kapagi'">
+                <span class="badge">${kitap.genre}</span>
+            </div>
+            <div class="card-content">
+                <h2>${kitap.title}</h2>
+                <h3 class="author">${kitap.author}</h3>
+                <p class="rating">⭐ ${kitap.rating} / 5</p>
+                <p class="summary">${kitap.summary}</p>
+                <p class="personal-note"><strong>Notum:</strong> ${kitap.note}</p>
+            </div>
+        `;
+        bookGrid.appendChild(article);
+    });
+}
+
+// Sayfa açılır açılmaz kitapları yükle
+anaSayfaKitaplariniYukle();
